@@ -1,0 +1,6 @@
+{
+  "name": "Demo wind farm",
+  "acKw": 12000,
+  "tariff": 0.05,
+  "currency": "USD"
+}

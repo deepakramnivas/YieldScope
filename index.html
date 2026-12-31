@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YieldScope</title>
+  <meta name="description" content="Find where a solar or wind plant is losing energy, from a SCADA CSV. Open source, runs in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="26" height="26">YieldScope</a>
+    <div class="segment" role="group" aria-label="Demo plants">
+      <button type="button" data-demo="solar">Solar demo</button>
+      <button type="button" data-demo="wind">Wind demo</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="button quiet" id="theme">Dark mode</button>
+      <button type="button" class="button" id="edit">Settings</button>
+      <details id="export" class="menu">
+        <summary class="button">Export</summary>
+        <div>
+          <button type="button" data-export="findings">Findings (CSV)</button>
+          <button type="button" data-export="daily">Daily results (CSV)</button>
+          <button type="button" data-export="report">Full report (JSON)</button>
+          <button type="button" data-export="settings">Plant settings (JSON)</button>
+          <button type="button" data-export="data">Input data (CSV)</button>
+          <button type="button" data-export="print">Print or save as PDF</button>
+        </div>
+      </details>
+      <button type="button" class="button primary" id="open">Open CSV</button>
+      <input type="file" id="file" accept=".csv,.txt,.tsv,.json" multiple hidden>
+    </div>
+  </header>
+
+  <main>
+    <p id="message" class="message" role="alert" hidden></p>
+    <section class="intro">
+      <h1 id="plant">YieldScope</h1>
+      <p id="verdict"></p>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <section class="panel hero">
+      <div class="panel-head">
+        <h2 id="map-title">Power by day and hour</h2>
+        <div class="scale" aria-hidden="true"><span>0%</span><i></i><span>100% of rating</span></div>
+        <label class="view">Show <select id="view"></select></label>
+      </div>
+      <div id="map"></div>
+      <p class="caption">Each column is a day. A cloudy or calm day fades from top to bottom; a sudden gap usually means a stop. The bars under the map mark each finding, and selecting one opens its day.</p>
+    </section>
+
+    <dl id="kpis" class="kpis"></dl>
+
+    <div class="grid work">
+      <section class="panel">
+        <div class="panel-head"><h2>What to check</h2><span id="findings-count" class="muted"></span></div>
+        <ol id="findings" class="findings"></ol>
+      </section>
+      <section class="panel" id="day-panel">
+        <div class="panel-head">
+          <h2><span id="day-subject"></span>, <span id="day-title"></span></h2>
+          <div class="stepper"><button type="button" class="button" id="prev">Previous day</button><button type="button" class="button" id="next">Next day</button></div>
+        </div>
+        <p class="legend"><span><i class="key s1"></i>Measured, kW</span><span><i class="key dash"></i>Expected, kW</span></p>
+        <div id="day"></div>
+      </section>
+    </div>
+
+    <div class="grid half">
+      <section class="panel">
+        <div class="panel-head"><h2>Where the energy went</h2></div>
+        <p class="legend"><span><i class="key block s1"></i>Detected problems</span><span><i class="key block muted-key"></i>Part of the design, or unexplained</span></p>
+        <div id="losses"></div>
+        <p id="loss-note" class="caption"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2 id="daily-title">Performance by day</h2></div>
+        <p class="legend" id="daily-legend"><span><i class="key s1"></i>Performance ratio</span><span><i class="key s2"></i>Temperature corrected</span></p>
+        <div id="daily"></div>
+        <details class="table-view">
+          <summary>Show as a table</summary>
+          <div class="scroll"><table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Energy</th><th scope="col" id="resource-head"></th><th scope="col">Performance</th><th scope="col">Availability</th></tr></thead>
+            <tbody id="daily-rows"></tbody>
+          </table></div>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel" id="curve-panel" hidden>
+      <div class="panel-head"><h2>Power curve</h2></div>
+      <p class="legend"><span><i class="key ink"></i>Reference curve, median of all turbines</span><span><i class="key block s1"></i><span id="curve-device"></span></span></p>
+      <div id="curve" class="layered"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Devices</h2>
+        <div class="scale diverging" aria-hidden="true"><span>20% below peers</span><i></i><span>20% above</span></div>
+      </div>
+      <div class="scroll"><table class="devices">
+        <thead><tr><th scope="col">Device</th><th scope="col">Energy</th><th scope="col" id="yield-head"></th><th scope="col" id="perf-head"></th><th scope="col">Availability</th><th scope="col">Lost</th><th scope="col" class="strip-head">Output against peers, by day</th></tr></thead>
+        <tbody id="devices"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Your file is processed in this browser and is never uploaded. Results are engineering estimates, not a certified performance test.</p>
+  </footer>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" novalidate>
+      <h2 id="settings-title">Settings</h2>
+      <div class="settings-body"></div>
+      <p class="form-error" role="alert"></p>
+      <div class="form-actions"><button type="button" class="button" data-close>Cancel</button><button type="submit" class="button primary">Apply settings</button></div>
+    </form>
+  </dialog>
+  <div class="drop-hint" aria-hidden="true">Drop a CSV to analyse it</div>
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

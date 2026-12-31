@@ -1,0 +1,17 @@
+{
+  "name": "yieldscope",
+  "version": "0.1.0",
+  "description": "Find where a solar or wind plant is losing energy, from a SCADA CSV. Runs entirely in the browser.",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/engine/index.js",
+  "bin": { "yieldscope": "bin/yieldscope.js" },
+  "files": ["src/engine", "bin"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "examples": "node scripts/make-examples.js"
+  },
+  "keywords": ["solar", "wind", "renewable-energy", "photovoltaic", "scada", "performance-ratio", "monitoring", "power-curve", "om"]
+}

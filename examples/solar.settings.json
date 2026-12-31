@@ -1,0 +1,8 @@
+{
+  "name": "Demo solar plant",
+  "dcKwp": 2640,
+  "acKw": 2000,
+  "tariff": 0.05,
+  "currency": "USD",
+  "tempCoefficient": -0.0035
+}
