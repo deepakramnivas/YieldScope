@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+_site/
+coverage/
+*.tgz
+
+# Logs and local environment
+*.log
+.env
+.env.*
+
+# Private plant data: keep real SCADA files out of the repository
+/data/
+/private/
+*.local.csv
+*.local.json
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
